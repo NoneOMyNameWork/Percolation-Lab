@@ -9,28 +9,49 @@ import java.util.Random;
  * below.
  */
 public class PercolationStats {
+    private double[] openPcn;
+    private double t = 0;
+    public int r = 0;
+    public int c = 0;
+
 
     public PercolationStats(int n, int trials) {
+        this.openPcn = new double[trials];
+        for (int i = 0; i < trials; i++) {
+            Percolation p = new Percolation(n);
+            while (!p.percolates()) {
+                r = (int) (Math.random() * n);
+                c = (int) (Math.random() * n);
+                p.open(r, c);
+                openPcn[i] = (double) p.numberOfOpenSites() / (double) (n * n);
+            }
+
+        }
+        t = trials;
 
     }
 
 
     public double mean() {
+        return Stats.mean(openPcn);
 
     }
 
 
     public double stdDev() {
+        return Stats.std(openPcn);
 
     }
 
 
     public double confidenceLo() {
+        return mean() - (1.96 * stdDev()) / (Math.sqrt(t));
 
     }
 
 
     public double confidenceHi() {
+        return mean() + (1.96 * stdDev()) / (Math.sqrt(t));
 
     }
 
